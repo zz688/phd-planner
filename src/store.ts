@@ -125,7 +125,8 @@ export const useStore = create<Store>()(
         github: { owner: '', repo: '', branch: 'main', path: 'planner-data.json', token: '', auto: true },
         llm: { provider: 'anthropic', baseUrl: 'https://api.anthropic.com', apiKey: '', model: 'claude-sonnet-4-5' },
       },
-      device: (navigator.platform || 'device') + '-' + Math.random().toString(36).slice(2, 6),
+      device:
+        ((typeof navigator !== 'undefined' && navigator.platform) || 'device') + '-' + Math.random().toString(36).slice(2, 6),
       pomo: { mode: 'focus', running: false, endsAt: null, remainingMs: 25 * 60000, taskId: null, count: 0, startedAt: null },
       view: 'today',
       selectedId: null,
