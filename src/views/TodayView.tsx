@@ -9,9 +9,35 @@ const HOUR_PX = 56;
 const SNAP = 15;
 const snap = (m: number) => Math.round(m / SNAP) * SNAP;
 
+/** Current calendar day; re-renders when the day rolls over (checked each minute and on focus). */
+function useToday() {
+  const [today, setToday] = useState(ymd());
+  useEffect(() => {
+    const check = () => setToday(ymd());
+    const id = setInterval(check, 60000);
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, []);
+  return today;
+}
+
 export function TodayView() {
-  const [date, setDate] = useState(ymd());
-  const today = ymd();
+  const today = useToday();
+  const [date, setDate] = useState(today);
+  // If the user was looking at "today" when the day rolled over, follow it to the new day.
+  const prevToday = useRef(today);
+  useEffect(() => {
+    const prev = prevToday.current;
+    if (prev !== today) {
+      setDate((d) => (d === prev ? today : d));
+      prevToday.current = today;
+    }
+  }, [today]);
   const { tasks } = useStore();
   const live = alive(tasks).filter((t) => t.status !== 'dropped');
 
